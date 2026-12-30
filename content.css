@@ -489,24 +489,272 @@ html[data-teams-disguise="on"][data-igt-show-filter="on"] label:has(> input[name
   border-radius: 5px !important;
 }
 
-/* Style the "訊息 / 陌生訊息" subheader inside the thread list cleanly */
-html[data-teams-disguise="on"] [data-pagelet="IGDInboxThreadListScrollableAreaPagelet"] h1 {
-  font-size: 12px !important;
-  font-weight: 600 !important;
-  color: #adadad !important;
-  letter-spacing: 0.3px !important;
+/* ==========================================================================
+   4B. Authentic Teams 2.0 Filter Pills + Copilot + 快速檢視 + 聊天 Folder
+   ========================================================================== */
+html[data-teams-disguise="on"] [data-igt-inbox-subheader="true"] {
+  display: block !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  height: auto !important;
+  flex-shrink: 0 !important;
+  background-color: var(--app-list-bg) !important;
 }
 
-html[data-teams-disguise="on"] [data-pagelet="IGDInboxThreadListScrollableAreaPagelet"] a[href="/direct/requests/"] {
-  font-size: 12px !important;
-  color: #8a8a98 !important;
-  font-weight: 500 !important;
+html[data-teams-disguise="on"] [data-igt-inbox-subheader="true"] > :not(.igt-left-tree-shell) {
+  display: none !important;
+}
+
+.igt-left-tree-shell {
+  display: none;
+}
+
+html[data-teams-disguise="on"] .igt-left-tree-shell {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: 8px 10px 4px 10px;
+  box-sizing: border-box;
+  font-family: "Segoe UI", "Microsoft JhengHei", -apple-system, sans-serif;
+  user-select: none;
+  color: #e0e0e0;
+}
+
+/* Filter pill bar (未讀取 / 頻道 / 聊天) */
+.igt-filter-pills {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 6px 8px 6px;
+  flex-wrap: nowrap;
+}
+
+.igt-filter-pill {
+  height: 28px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid #3d3d3d;
+  background-color: #292929;
+  color: #e0e0e0;
+  font-size: 12.5px;
+  font-weight: 500;
+  font-family: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+}
+
+.igt-filter-pill:hover {
+  background-color: #353535;
+  color: #ffffff;
+}
+
+.igt-filter-pill[aria-pressed="true"] {
+  background-color: #3d3f7a;
+  border-color: #6c70e8;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+/* Outlook Focused / Other tabs variant */
+.igt-outlook-tabs {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 8px 6px 8px;
+  border-bottom: 1px solid #2d2c2b;
+  margin-bottom: 4px;
+}
+
+.igt-ol-tab-group {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.igt-ol-tab {
+  position: relative;
+  background: transparent;
+  border: none;
+  padding: 4px 2px 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #a19f9d;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.igt-ol-tab.active {
+  color: #ffffff;
+}
+
+.igt-ol-tab.active::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background-color: #2899f5;
+}
+
+/* Teams 2.0 Tree items (Copilot, 快速檢視, 提及, 草稿, 聊天) */
+.igt-tree-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 4px;
+  color: #d6d6d6;
+  font-size: 13.5px;
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  width: 100%;
+  text-align: left;
+  font-family: inherit;
+  box-sizing: border-box;
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.igt-tree-item:hover {
+  background-color: #292929;
+  color: #ffffff;
+}
+
+.igt-tree-item.indent {
+  padding-left: 24px;
+}
+
+.igt-tree-item svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  color: #c8c8c8;
+}
+
+.igt-tree-new-badge {
+  margin-left: auto;
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background-color: rgba(127, 133, 245, 0.22);
+  color: #a8adff;
+}
+
+.igt-tree-folder-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 6px;
+  margin-top: 2px;
+  border: none;
+  background: transparent;
+  color: #adadad;
+  font-size: 12px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  width: 100%;
+  text-align: left;
+  border-radius: 4px;
+}
+
+.igt-tree-folder-btn:hover {
+  background-color: rgba(255, 255, 255, 0.05);
+  color: #e5e5e5;
+}
+
+.igt-tree-chevron {
+  width: 12px;
+  height: 12px;
+  transition: transform 0.16s ease;
+  transform: rotate(90deg);
+}
+
+.igt-tree-folder-btn[aria-expanded="false"] .igt-tree-chevron {
+  transform: rotate(0deg);
+}
+
+.igt-tree-children.collapsed {
+  display: none;
+}
+
+.igt-tree-hr {
+  border: none;
+  border-top: 1px solid #2b2b2b;
+  margin: 5px 6px;
+}
+
+/* ==========================================================================
+   4C. Compact Teams 2.0 Thread List Rows (32px Avatars + Green Presence Dot!)
+   ========================================================================== */
+html[data-teams-disguise="on"][data-disguise-theme="teams"]
+  [data-pagelet="IGDInboxThreadListScrollableAreaPagelet"] [role="button"] {
+  border-radius: 6px !important;
+  margin: 1px 8px !important;
+  width: calc(100% - 16px) !important;
+  box-sizing: border-box !important;
+}
+
+html[data-teams-disguise="on"][data-disguise-theme="teams"]
+  [data-pagelet="IGDInboxThreadListScrollableAreaPagelet"] [role="button"] > div {
+  padding-top: 6px !important;
+  padding-bottom: 6px !important;
+  padding-left: 10px !important;
+  padding-right: 10px !important;
+}
+
+/* Shrink IG's chunky 56px thread-list avatars down to sleek Teams 34px avatars */
+html[data-teams-disguise="on"][data-disguise-theme="teams"]
+  [data-pagelet="IGDInboxThreadListScrollableAreaPagelet"] [role="button"] div[style*="--x-height: 56px"] {
+  --x-height: 34px !important;
+  --x-width: 34px !important;
+  height: 34px !important;
+  width: 34px !important;
+  position: relative !important;
+}
+
+html[data-teams-disguise="on"][data-disguise-theme="teams"]
+  [data-pagelet="IGDInboxThreadListScrollableAreaPagelet"] [role="button"] span[style*="height: 56px"] {
+  height: 34px !important;
+  width: 34px !important;
+}
+
+html[data-teams-disguise="on"][data-disguise-theme="teams"]
+  [data-pagelet="IGDInboxThreadListScrollableAreaPagelet"] [role="button"] span[style*="39.2px"] {
+  height: 24px !important;
+  width: 24px !important;
+}
+
+/* Subtle Teams green "有空" presence dot on each chat-list avatar */
+html[data-teams-disguise="on"][data-disguise-theme="teams"]
+  [data-pagelet="IGDInboxThreadListScrollableAreaPagelet"] [role="button"] div[style*="--x-height: 56px"]::after {
+  content: "";
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background-color: #6bb700;
+  border: 2px solid #1f1f1f;
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* Filter "未讀取" mode: dim read threads cleanly (Teams mode only) */
+html[data-teams-disguise="on"][data-disguise-theme="teams"][data-igt-filter="unread"]
+  [data-pagelet="IGDInboxThreadListScrollableAreaPagelet"] [role="button"]:not(:has(div:is([class*="xzpqnlu"]))) {
+  opacity: 0.32 !important;
 }
 
 /* Thread list hover & Outlook separator */
 html[data-teams-disguise="on"] [data-pagelet="IGDInboxThreadListScrollableAreaPagelet"] [role="button"]:hover {
-  background-color: rgba(255, 255, 255, 0.055) !important;
-  border-radius: 6px !important;
+  background-color: #292929 !important;
 }
 
 html[data-teams-disguise="on"][data-disguise-theme="outlook"]
