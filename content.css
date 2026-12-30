@@ -1,0 +1,1002 @@
+/* ==========================================================================
+   IG to Microsoft Teams / Outlook (Dark Mode) Disguise
+   Active when <html data-teams-disguise="on" data-disguise-theme="teams|outlook">
+   ========================================================================== */
+
+:root[data-teams-disguise="on"],
+html[data-teams-disguise="on"] body,
+html[data-teams-disguise="on"] .__fb-light-mode,
+html[data-teams-disguise="on"] .__fb-dark-mode {
+  --teams-topbar-h: 48px;
+  --teams-rail-w: 72px;
+
+  /* Default: Microsoft Teams Dark Mode */
+  --app-topbar-bg: linear-gradient(90deg, #1b1a2e 0%, #141414 14%, #141414 100%);
+  --app-topbar-border: #292929;
+  --app-rail-bg: linear-gradient(180deg, #252247 0%, #1d1b36 45%, #19182e 100%);
+  --app-rail-border: #2b2944;
+  --app-rail-text: #b4b2cc;
+  --app-rail-active-bar: #7f85f5;
+  --app-list-bg: #1f1f1f;
+  --app-chat-bg: #141414;
+  --app-surface: #292929;
+  --app-surface-hover: #333333;
+  --app-border: #2b2b2b;
+  --app-accent: #5b5fc7;
+  --app-accent-rgb: 91, 95, 199;
+  --app-accent-hover: #7f85f5;
+  --app-text-primary: #f5f5f5;
+  --app-text-secondary: #adadad;
+  --app-avatar-bg: #464775;
+  --app-status-border: #19182e;
+
+  /* Override Instagram & Meta StyleX CSS variables (beats both Light & Dark mode) */
+  --ig-primary-background: 20, 20, 20 !important;
+  --ig-secondary-background: 31, 31, 31 !important;
+  --ig-elevated-background: 41, 41, 41 !important;
+  --ig-elevated-highlight-background: 51, 51, 51 !important;
+  --ig-highlight-background: 41, 41, 41 !important;
+  --ig-hover-overlay: rgba(255, 255, 255, 0.06) !important;
+  --ig-primary-text: 245, 245, 245 !important;
+  --ig-secondary-text: 173, 173, 173 !important;
+  --ig-tertiary-text: 138, 138, 138 !important;
+  --ig-stroke: 43, 43, 43 !important;
+  --ig-elevated-separator: 43, 43, 43 !important;
+  --ig-separator: 43, 43, 43 !important;
+  --ig-focus-stroke: var(--app-accent-rgb) !important;
+  --ig-primary-button: var(--app-accent-rgb) !important;
+  --ig-primary-button-hover: var(--app-accent-rgb) !important;
+  --ig-link: 127, 133, 245 !important;
+  --ig-badge: 91, 95, 199 !important;
+  --web-wash: #141414 !important;
+  --surface-background: #1f1f1f !important;
+  --card-background: #292929 !important;
+  --primary-text: #f5f5f5 !important;
+  --secondary-text: #adadad !important;
+  --divider: #2b2b2b !important;
+  --always-dark-overlay: rgba(0, 0, 0, 0.5) !important;
+
+  --chat-outgoing-message-bubble-background-color: #5b5fc7 !important;
+  --chat-incoming-message-bubble-background-color: #292929 !important;
+  --chat-composer-background-color: #242424 !important;
+  --chat-composer-input-background-color: #242424 !important;
+  --messenger-card-background: #1f1f1f !important;
+  --wash: #141414 !important;
+  --always-white: #ffffff !important;
+  color-scheme: dark !important;
+}
+
+/* ==========================================================================
+   Outlook Dark Mode Palette Overrides
+   ========================================================================== */
+:root[data-teams-disguise="on"][data-disguise-theme="outlook"],
+html[data-teams-disguise="on"][data-disguise-theme="outlook"] body,
+html[data-teams-disguise="on"][data-disguise-theme="outlook"] .__fb-light-mode,
+html[data-teams-disguise="on"][data-disguise-theme="outlook"] .__fb-dark-mode {
+  --app-topbar-bg: linear-gradient(90deg, #0b233c 0%, #0e2a47 22%, #111824 100%);
+  --app-topbar-border: #253447;
+  --app-rail-bg: #1b1a19;
+  --app-rail-border: #2d2c2b;
+  --app-rail-text: #b3b0ad;
+  --app-rail-active-bar: #2899f5;
+  --app-list-bg: #1f1e1d;
+  --app-chat-bg: #161616;
+  --app-surface: #252423;
+  --app-border: #323130;
+  --app-accent: #0f6cbd;
+  --app-accent-rgb: 15, 108, 189;
+  --app-accent-hover: #2899f5;
+  --app-avatar-bg: #0f6cbd;
+  --app-status-border: #1b1a19;
+
+  --ig-primary-background: 22, 22, 22 !important;
+  --ig-secondary-background: 31, 30, 29 !important;
+  --ig-elevated-background: 37, 36, 35 !important;
+  --ig-stroke: 50, 49, 48 !important;
+  --ig-separator: 50, 49, 48 !important;
+  --ig-link: 71, 158, 245 !important;
+  --ig-badge: 40, 153, 245 !important;
+  --chat-outgoing-message-bubble-background-color: #0e3352 !important;
+  --chat-incoming-message-bubble-background-color: #252423 !important;
+}
+
+/* Global typography & stable viewport lock (prevents SPA focus-scroll drift!) */
+html[data-teams-disguise="on"],
+html[data-teams-disguise="on"] body {
+  background-color: var(--app-chat-bg) !important;
+  color: var(--app-text-primary) !important;
+  font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, "Microsoft JhengHei", sans-serif !important;
+  overflow: hidden !important;
+  height: 100vh !important;
+  margin: 0 !important;
+}
+
+/* Push Instagram's root mount below the 48px Topbar and fit all 100vh ancestors cleanly */
+html[data-teams-disguise="on"] body > div[id^="mount_"] {
+  position: fixed !important;
+  top: var(--teams-topbar-h) !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  height: calc(100dvh - var(--teams-topbar-h)) !important;
+  max-height: calc(100dvh - var(--teams-topbar-h)) !important;
+  overflow: hidden !important;
+  background-color: var(--app-chat-bg) !important;
+}
+
+/* Shrink IG's deep 100vh flex containers to fit below Topbar so bottom composer is NEVER cut off */
+html[data-teams-disguise="on"] [data-igt-fit-vh="true"] {
+  height: calc(100dvh - var(--teams-topbar-h)) !important;
+  min-height: 0 !important;
+  max-height: calc(100dvh - var(--teams-topbar-h)) !important;
+}
+
+/* Ensure the message list flex child can shrink properly when pinned bar or header is present */
+html[data-teams-disguise="on"] [data-pagelet="IGDMessagesList"] {
+  min-height: 0 !important;
+  flex: 1 1 0% !important;
+}
+
+html[data-teams-disguise="on"] [data-pagelet="IGDInboxThreadListScrollableAreaPagelet"] {
+  min-height: 0 !important;
+  flex: 1 1 0% !important;
+}
+
+/* Force light-mode leaked white surfaces into crisp dark surfaces */
+html[data-teams-disguise="on"] [data-igt-dark-surface="list"] {
+  background-color: var(--app-list-bg) !important;
+  color: var(--app-text-primary) !important;
+  border-color: var(--app-border) !important;
+}
+
+html[data-teams-disguise="on"] [data-igt-dark-surface="chat"] {
+  background-color: var(--app-chat-bg) !important;
+  color: var(--app-text-primary) !important;
+  border-color: var(--app-border) !important;
+}
+
+/* Slim scrollbars */
+html[data-teams-disguise="on"] ::-webkit-scrollbar {
+  width: 6px !important;
+  height: 6px !important;
+}
+html[data-teams-disguise="on"] ::-webkit-scrollbar-track {
+  background: transparent !important;
+}
+html[data-teams-disguise="on"] ::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.16) !important;
+  border-radius: 3px !important;
+}
+html[data-teams-disguise="on"] ::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.28) !important;
+}
+
+/* ==========================================================================
+   1. Top Bar (Teams / Outlook)
+   ========================================================================== */
+#ig-teams-topbar {
+  display: none;
+}
+
+html[data-teams-disguise="on"] #ig-teams-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--teams-topbar-h);
+  background: var(--app-topbar-bg);
+  border-bottom: 1px solid var(--app-topbar-border);
+  z-index: 2147483640;
+  padding: 0 12px 0 14px;
+  box-sizing: border-box;
+  user-select: none;
+  font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, "Microsoft JhengHei", sans-serif;
+}
+
+.igt-top-left {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 220px;
+}
+
+.igt-waffle {
+  display: none;
+  color: #e1dfdd;
+  padding: 4px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+html[data-disguise-theme="outlook"] .igt-waffle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.igt-waffle:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.igt-top-brand {
+  color: #f5f5f5;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.1px;
+}
+
+.igt-top-search-wrap {
+  flex: 0 1 460px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 6px;
+  background-color: #292929;
+  border: 1px solid #383838;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+html[data-disguise-theme="outlook"] .igt-top-search-wrap {
+  background-color: #1f2937;
+  border-color: #334155;
+  border-radius: 4px;
+}
+
+.igt-top-search-wrap:focus-within {
+  background-color: #1f1f1f;
+  border-color: var(--app-accent);
+}
+
+.igt-top-search-input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: #f5f5f5;
+  font-size: 13px;
+  font-family: inherit;
+}
+
+.igt-top-search-input::placeholder {
+  color: #a0a0a0;
+}
+
+.igt-top-right {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 210px;
+  justify-content: flex-end;
+}
+
+.igt-theme-pill {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 9px;
+  margin-right: 4px;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+  color: #dcdce8;
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.12s ease, border-color 0.12s ease;
+}
+
+.igt-theme-pill:hover {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: var(--app-accent);
+  color: #ffffff;
+}
+
+.igt-win-btn {
+  width: 32px;
+  height: 30px;
+  border: none;
+  background: transparent;
+  color: #c8c8c8;
+  border-radius: 4px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.igt-win-btn:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+}
+
+.igt-win-btn.igt-win-close:hover {
+  background-color: #c42b1c;
+  color: #ffffff;
+}
+
+/* ==========================================================================
+   2. Left Navigation Rail (72px covers IG's 72px left bar completely)
+   ========================================================================== */
+#ig-teams-rail {
+  display: none;
+}
+
+html[data-teams-disguise="on"] #ig-teams-rail {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  position: fixed;
+  top: var(--teams-topbar-h);
+  left: 0;
+  bottom: 0;
+  width: var(--teams-rail-w);
+  background: var(--app-rail-bg);
+  border-right: 1px solid var(--app-rail-border);
+  z-index: 2147483639;
+  padding: 10px 0 12px 0;
+  box-sizing: border-box;
+  user-select: none;
+  font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, "Microsoft JhengHei", sans-serif;
+}
+
+.igt-rail-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  gap: 2px;
+}
+
+.igt-rail-item {
+  position: relative;
+  width: 100%;
+  height: 52px;
+  border: none;
+  background: transparent;
+  color: var(--app-rail-text);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  cursor: pointer;
+  padding: 0;
+  transition: color 0.12s ease, background-color 0.12s ease;
+}
+
+.igt-rail-item:hover {
+  color: #ffffff;
+  background-color: rgba(255, 255, 255, 0.06);
+}
+
+.igt-rail-item.active {
+  color: #ffffff;
+}
+
+html[data-disguise-theme="outlook"] .igt-rail-item.active {
+  color: #479ef5;
+  background-color: rgba(40, 153, 245, 0.1);
+}
+
+.igt-rail-item.active::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 10px;
+  bottom: 10px;
+  width: 3px;
+  border-radius: 2px;
+  background-color: var(--app-rail-active-bar);
+}
+
+.igt-rail-label {
+  font-size: 10px;
+  line-height: 1;
+  font-weight: 400;
+  letter-spacing: 0.1px;
+}
+
+.igt-rail-item.active .igt-rail-label {
+  font-weight: 600;
+}
+
+.igt-badge {
+  position: absolute;
+  top: 6px;
+  right: 14px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background-color: #c4314b;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 700;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+}
+
+html[data-disguise-theme="outlook"] .igt-badge {
+  background-color: #0f6cbd;
+}
+
+.igt-badge.visible {
+  display: flex;
+}
+
+.igt-avatar-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--app-avatar-bg);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  cursor: pointer;
+  margin-top: 6px;
+}
+
+.igt-status-dot {
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background-color: #6bb700;
+  border: 2px solid var(--app-status-border);
+}
+
+/* ==========================================================================
+   3. Hide Notes (scoped strictly to Inbox!) & Remove Search Outer 40px Gap
+   ========================================================================== */
+html[data-teams-disguise="on"][data-teams-hide-notes="on"] [data-igt-notes-tray="true"],
+html[data-teams-disguise="on"][data-teams-hide-notes="on"]
+  [data-pagelet="IGDInboxThreadListScrollableAreaPagelet"] > div:has(div[role="presentation"][data-interactable*="click"] ul) {
+  display: none !important;
+}
+
+/* Completely collapse IG's outer 40px search wrapper (zero blank gap!); 🔍 toggles it */
+html[data-teams-disguise="on"]:not([data-igt-show-filter="on"])
+  div:has(> div > div > label > input[name="searchInput"]),
+html[data-teams-disguise="on"]:not([data-igt-show-filter="on"])
+  div:has(> div > label > input[name="searchInput"]) {
+  display: none !important;
+  min-height: 0 !important;
+  height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+html[data-teams-disguise="on"][data-igt-show-filter="on"] label:has(> input[name="searchInput"]) {
+  background-color: #292929 !important;
+  border: 1px solid var(--app-accent) !important;
+  border-radius: 5px !important;
+}
+
+/* Style the "訊息 / 陌生訊息" subheader inside the thread list cleanly */
+html[data-teams-disguise="on"] [data-pagelet="IGDInboxThreadListScrollableAreaPagelet"] h1 {
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  color: #adadad !important;
+  letter-spacing: 0.3px !important;
+}
+
+html[data-teams-disguise="on"] [data-pagelet="IGDInboxThreadListScrollableAreaPagelet"] a[href="/direct/requests/"] {
+  font-size: 12px !important;
+  color: #8a8a98 !important;
+  font-weight: 500 !important;
+}
+
+/* Thread list hover & Outlook separator */
+html[data-teams-disguise="on"] [data-pagelet="IGDInboxThreadListScrollableAreaPagelet"] [role="button"]:hover {
+  background-color: rgba(255, 255, 255, 0.055) !important;
+  border-radius: 6px !important;
+}
+
+html[data-teams-disguise="on"][data-disguise-theme="outlook"]
+  [data-pagelet="IGDInboxThreadListScrollableAreaPagelet"] [role="button"] {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.045) !important;
+  border-radius: 2px !important;
+}
+
+/* ==========================================================================
+   4. Authentic Teams Fluent UI Left-Rail Header ("聊天" + 4 Buttons)
+   ========================================================================== */
+html[data-teams-disguise="on"] [data-igt-left-header="true"] {
+  padding: 0 !important;
+  margin: 0 !important;
+  min-height: 56px !important;
+  height: 56px !important;
+  background-color: var(--app-list-bg) !important;
+  border-bottom: 1px solid var(--app-border) !important;
+  display: flex !important;
+  align-items: center !important;
+  box-sizing: border-box !important;
+  flex-shrink: 0 !important;
+}
+
+html[data-teams-disguise="on"] [data-igt-left-header="true"] > :not(.igt-fake-left-header) {
+  display: none !important;
+}
+
+.igt-fake-left-header {
+  display: none;
+}
+
+html[data-teams-disguise="on"] .igt-fake-left-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  height: 56px;
+  padding: 0 12px 0 20px;
+  box-sizing: border-box;
+  font-family: "Segoe UI", "Microsoft JhengHei", -apple-system, sans-serif;
+  user-select: none;
+}
+
+.igt-fui-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 24px;
+  color: #ffffff;
+  letter-spacing: 0.1px;
+}
+
+.igt-fui-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.igt-fui-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: #d6d6d6;
+  cursor: pointer;
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.igt-fui-btn:hover {
+  background-color: #2e2e2e;
+  color: #ffffff;
+}
+
+.igt-fui-btn:active {
+  background-color: #383838;
+}
+
+.igt-fui-btn.igt-fui-split-caret {
+  width: 22px;
+  margin-left: -2px;
+}
+
+.igt-fui-btn svg {
+  width: 20px;
+  height: 20px;
+  display: block;
+}
+
+.igt-fui-btn.igt-fui-split-caret svg {
+  width: 14px;
+  height: 14px;
+}
+
+html[data-disguise-theme="outlook"] .igt-fui-btn:hover {
+  background-color: #323130;
+  color: #479ef5;
+}
+
+/* ==========================================================================
+   5. Authentic Teams Fluent UI Right Chat Header (Avatar + Name + Tabs + Actions)
+   ========================================================================== */
+html[data-teams-disguise="on"] [data-igt-chat-header="true"] {
+  padding: 0 !important;
+  margin: 0 !important;
+  min-height: 60px !important;
+  height: 60px !important;
+  background-color: var(--app-chat-bg) !important;
+  border-bottom: 1px solid var(--app-border) !important;
+  display: flex !important;
+  align-items: center !important;
+  box-sizing: border-box !important;
+  flex-shrink: 0 !important;
+}
+
+html[data-teams-disguise="on"] [data-igt-chat-header="true"] > :not(.igt-fake-chat-header) {
+  display: none !important;
+}
+
+.igt-fake-chat-header {
+  display: none;
+}
+
+html[data-teams-disguise="on"] .igt-fake-chat-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  height: 60px;
+  padding: 0 16px 0 20px;
+  box-sizing: border-box;
+  gap: 12px;
+  font-family: "Segoe UI", "Microsoft JhengHei", -apple-system, sans-serif;
+  user-select: none;
+  overflow: hidden;
+}
+
+.igt-ch-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  flex: 1;
+  height: 100%;
+}
+
+.igt-ch-avatar-wrap {
+  position: relative;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+}
+
+.igt-ch-avatar-img {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background-size: 100% 100%;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+.igt-ch-presence {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #141414;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #6bb700;
+}
+
+.igt-ch-name {
+  font-size: 16px;
+  font-weight: 700;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 180px;
+  flex-shrink: 0;
+}
+
+.igt-ch-tabs {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 100%;
+  margin-left: 8px;
+  overflow: hidden;
+}
+
+.igt-ch-tab {
+  position: relative;
+  height: 100%;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 10px;
+  border: none;
+  background: transparent;
+  color: #b8b8b8;
+  font-size: 13.5px;
+  font-weight: 400;
+  font-family: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.12s ease;
+}
+
+.igt-ch-tab:hover {
+  color: #ffffff;
+}
+
+.igt-ch-tab.active {
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.igt-ch-tab.active::after {
+  content: "";
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 0;
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+  background-color: var(--app-accent-hover);
+}
+
+.igt-ch-tab-add {
+  padding: 0 6px;
+  color: #b8b8b8;
+}
+
+.igt-ch-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  flex-shrink: 0;
+}
+
+.igt-ch-call-split {
+  display: inline-flex;
+  align-items: center;
+  background: #292929;
+  border: 1px solid #3d3d3d;
+  border-radius: 4px;
+  overflow: hidden;
+  margin-right: 4px;
+}
+
+.igt-ch-call-split .igt-fui-btn {
+  height: 30px;
+  border-radius: 0;
+}
+
+.igt-ch-call-split .igt-fui-btn + .igt-fui-btn {
+  width: 22px;
+  border-left: 1px solid #3d3d3d;
+}
+
+.igt-ch-divider {
+  width: 1px;
+  height: 20px;
+  background-color: #3a3a3a;
+  margin: 0 4px;
+}
+
+/* Outlook Email Reading Pane Header variant */
+.igt-ol-subject {
+  font-size: 13px;
+  color: #a19f9d;
+  font-weight: 400;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-left: 6px;
+}
+
+/* Disguised Empty Inbox State (only active when NO chat is open!) */
+html[data-teams-disguise="on"] [data-igt-empty-state="true"] > * {
+  visibility: hidden !important;
+}
+
+html[data-teams-disguise="on"] [data-igt-empty-state="true"] {
+  position: relative !important;
+}
+
+html[data-teams-disguise="on"] [data-igt-empty-state="true"]::before {
+  content: "選取聊天以開始對話";
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #8a8a98;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.2px;
+  pointer-events: none;
+}
+
+html[data-teams-disguise="on"][data-disguise-theme="outlook"] [data-igt-empty-state="true"]::before {
+  content: "選取項目以進行閱讀";
+  color: #8a8886;
+}
+
+/* ==========================================================================
+   6. Direct Panels, Message Bubbles & Composer
+   ========================================================================== */
+html[data-teams-disguise="on"] nav,
+html[data-teams-disguise="on"] [role="navigation"] {
+  background-color: var(--app-list-bg) !important;
+  border-color: var(--app-border) !important;
+}
+
+html[data-teams-disguise="on"] [role="main"],
+html[data-teams-disguise="on"] section {
+  background-color: var(--app-chat-bg) !important;
+}
+
+html[data-teams-disguise="on"] input[type="text"],
+html[data-teams-disguise="on"] input[type="search"] {
+  color: #f5f5f5 !important;
+  caret-color: var(--app-accent-hover) !important;
+}
+
+/* --- Teams Message Bubbles --- */
+html[data-teams-disguise="on"][data-disguise-theme="teams"] [data-igt-bubble="outgoing"] {
+  background: #5b5fc7 !important;
+  background-image: none !important;
+  color: #ffffff !important;
+  border-radius: 8px !important;
+  border: 1px solid #686cd4 !important;
+}
+
+html[data-teams-disguise="on"][data-disguise-theme="teams"] [data-igt-bubble="outgoing"] * {
+  color: #ffffff !important;
+}
+
+html[data-teams-disguise="on"][data-disguise-theme="teams"] [data-igt-bubble="incoming"] {
+  background: #292929 !important;
+  background-image: none !important;
+  color: #f5f5f5 !important;
+  border-radius: 8px !important;
+  border: 1px solid #333333 !important;
+}
+
+html[data-teams-disguise="on"][data-disguise-theme="teams"] [data-igt-bubble="incoming"] * {
+  color: #f5f5f5 !important;
+}
+
+/* --- Outlook Email Reply Cards --- */
+html[data-teams-disguise="on"][data-disguise-theme="outlook"] [data-igt-bubble="outgoing"] {
+  background: #0e3352 !important;
+  background-image: none !important;
+  color: #f3f2f1 !important;
+  border: 1px solid #1d4f7a !important;
+  border-left: 3px solid #2899f5 !important;
+  border-radius: 4px !important;
+}
+
+html[data-teams-disguise="on"][data-disguise-theme="outlook"] [data-igt-bubble="outgoing"] * {
+  color: #f3f2f1 !important;
+}
+
+html[data-teams-disguise="on"][data-disguise-theme="outlook"] [data-igt-bubble="incoming"] {
+  background: #252423 !important;
+  background-image: none !important;
+  color: #f3f2f1 !important;
+  border: 1px solid #323130 !important;
+  border-radius: 4px !important;
+}
+
+html[data-teams-disguise="on"][data-disguise-theme="outlook"] [data-igt-bubble="incoming"] * {
+  color: #f3f2f1 !important;
+}
+
+/* Composer box */
+html[data-teams-disguise="on"] [role="textbox"] {
+  color: #f5f5f5 !important;
+  caret-color: var(--app-accent-hover) !important;
+}
+
+html[data-teams-disguise="on"] [data-igt-composer="true"] {
+  background-color: #242424 !important;
+  border: 1px solid #3b3b3b !important;
+  border-radius: 6px !important;
+  transition: border-color 0.15s ease !important;
+}
+
+html[data-teams-disguise="on"][data-disguise-theme="outlook"] [data-igt-composer="true"] {
+  background-color: #252423 !important;
+  border: 1px solid #3b3a39 !important;
+  border-radius: 4px !important;
+}
+
+html[data-teams-disguise="on"] [data-igt-composer="true"]:focus-within {
+  border-bottom: 2px solid var(--app-accent) !important;
+}
+
+html[data-teams-disguise="on"] svg[aria-label="Instagram"],
+html[data-teams-disguise="on"] svg[aria-label="讚"],
+html[data-teams-disguise="on"] svg[aria-label="Like"] {
+  opacity: 0.18 !important;
+}
+
+/* ==========================================================================
+   7. Name & Avatar Disguise (React-safe non-destructive CSS masking)
+   ========================================================================== */
+html[data-teams-disguise="on"][data-teams-names="on"] [data-igt-fake-name] {
+  font-size: 0 !important;
+  color: transparent !important;
+}
+
+html[data-teams-disguise="on"][data-teams-names="on"] [data-igt-fake-name] * {
+  font-size: 0 !important;
+  color: transparent !important;
+}
+
+html[data-teams-disguise="on"][data-teams-names="on"] [data-igt-fake-name]::before {
+  content: attr(data-igt-fake-name);
+  font-size: var(--igt-orig-fs, 14px) !important;
+  line-height: var(--igt-orig-lh, 1.35) !important;
+  font-weight: var(--igt-orig-fw, 600) !important;
+  color: var(--igt-fake-color, #f5f5f5) !important;
+  display: inline !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  letter-spacing: 0.1px !important;
+}
+
+html[data-teams-disguise="on"][data-teams-names="on"] [data-igt-fake-sub] {
+  font-size: 0 !important;
+  color: transparent !important;
+}
+
+html[data-teams-disguise="on"][data-teams-names="on"] [data-igt-fake-sub]::before {
+  content: attr(data-igt-fake-sub);
+  font-size: 12px !important;
+  line-height: 1.3 !important;
+  color: #a3a3a3 !important;
+  display: inline !important;
+}
+
+html[data-teams-disguise="on"][data-teams-avatars="initials"] img[data-igt-avatar-fake="true"],
+html[data-teams-disguise="on"][data-teams-avatars="silhouette"] img[data-igt-avatar-fake="true"] {
+  object-fit: none !important;
+  object-position: -99999px -99999px !important;
+  background-image: var(--igt-avatar-url) !important;
+  background-size: 100% 100% !important;
+  background-position: center !important;
+  background-repeat: no-repeat !important;
+  border-radius: 50% !important;
+  filter: none !important;
+}
+
+html[data-teams-disguise="on"][data-teams-avatars="muted"] img[data-igt-avatar-fake="true"] {
+  filter: saturate(0.25) brightness(0.82) !important;
+  transition: filter 0.2s ease !important;
+}
+
+html[data-teams-disguise="on"][data-teams-avatars="muted"] img[data-igt-avatar-fake="true"]:hover {
+  filter: none !important;
+}
+
+/* ==========================================================================
+   8. Privacy / Boss-Safe Media Blur & Story Rings
+   ========================================================================== */
+html[data-teams-disguise="on"][data-teams-blur="on"] [role="main"] img:not([data-igt-avatar-fake="true"]):not([width="24"]):not([width="28"]):not([width="32"]):not([width="36"]):not([width="40"]):not([width="44"]):not([width="56"]),
+html[data-teams-disguise="on"][data-teams-blur="on"] [role="main"] video {
+  filter: blur(16px) brightness(0.65) !important;
+  transition: filter 0.2s ease !important;
+}
+
+html[data-teams-disguise="on"][data-teams-blur="on"] [role="main"] img:not([data-igt-avatar-fake="true"]):hover,
+html[data-teams-disguise="on"][data-teams-blur="on"] [role="main"] video:hover {
+  filter: none !important;
+}
+
+html[data-teams-disguise="on"][data-teams-hide-rings="on"] canvas {
+  opacity: 0 !important;
+}
