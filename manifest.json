@@ -1,0 +1,30 @@
+{
+  "manifest_version": 3,
+  "name": "IG to Teams / Outlook Disguise",
+  "version": "1.2.0",
+  "description": "將 Instagram 網頁版聊天室（Direct）一鍵偽裝成 Microsoft Teams 或 Outlook 深色介面，支援人名與頭像偽裝。",
+  "permissions": ["storage", "activeTab"],
+  "host_permissions": ["https://www.instagram.com/*"],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "IG → Teams / Outlook 偽裝設定",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://www.instagram.com/*"],
+      "css": ["content.css"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}
