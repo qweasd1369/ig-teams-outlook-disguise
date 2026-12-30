@@ -755,7 +755,7 @@
     return isOutlook() ? "RE: 每週專案進度同步" : "有空";
   }
 
-  // Exact Fluent UI Teams left-rail header (and Outlook Inbox header in Outlook mode)
+  // Clean Teams-style left-rail header (and Outlook Inbox header in Outlook mode)
   function getFakeLeftHeaderHtml() {
     const title = getThemeHeaderLabel();
     const composeLabel = isOutlook() ? "新郵件" : "新訊息";
@@ -763,23 +763,24 @@
       <h1 class="igt-fui-title">${title}</h1>
       <div role="toolbar" aria-label="Rail actions" class="igt-fui-toolbar">
         <button type="button" class="igt-fui-btn" data-fui-action="more" aria-label="其他清單選項" title="其他清單選項">
-          <svg fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
-            <path d="M6.25 10a1.25 1.25 0 1 1-2.5 0 1.25 1.25 0 0 1 2.5 0m5 0a1.25 1.25 0 1 1-2.5 0 1.25 1.25 0 0 1 2.5 0M15 11.25a1.25 1.25 0 1 0 0-2.5 1.25 1.25 0 0 0 0 2.5"/>
+          <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <circle cx="5" cy="10" r="1.25"/><circle cx="10" cy="10" r="1.25"/><circle cx="15" cy="10" r="1.25"/>
           </svg>
         </button>
         <button type="button" class="igt-fui-btn" data-fui-action="filter" aria-label="顯示篩選文字方塊" title="篩選">
-          <svg fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
-            <path d="M13.73 14.44a6.5 6.5 0 1 1 .7-.7l3.42 3.4a.5.5 0 0 1-.63.77l-.07-.06zm-.71-.71A5.5 5.5 0 0 0 15 9.5a5.5 5.5 0 1 0-1.98 4.23"/>
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+            <circle cx="9" cy="9" r="5.2"/><line x1="12.9" y1="12.9" x2="17" y2="17"/>
           </svg>
         </button>
         <button type="button" class="igt-fui-btn" data-fui-action="compose" aria-label="${composeLabel}" title="${composeLabel}">
-          <svg fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
-            <path d="M10.5 4a.5.5 0 0 1 0 1H6a2 2 0 0 0-2 2v7c0 1.1.9 2 2 2h7a2 2 0 0 0 2-2V9.5a.5.5 0 1 1 1 0V14a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3zm5.65-.85a.5.5 0 1 1 .7.7l-7.79 7.8L8 12l.35-1.06z"/>
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M10.5 4.5H5.5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-5"/>
+            <path d="M15.6 3.4a1.4 1.4 0 0 1 2 2L10.4 12.6l-2.6.6.6-2.6z"/>
           </svg>
         </button>
         <button type="button" class="igt-fui-btn igt-fui-split-caret" data-fui-action="add" aria-label="新項目" title="新項目">
-          <svg fill="currentColor" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
-            <path d="M3.15 5.65c.2-.2.5-.2.7 0L8 9.79l4.15-4.14a.5.5 0 0 1 .7.7l-4.5 4.5a.5.5 0 0 1-.7 0l-4.5-4.5a.5.5 0 0 1 0-.7"/>
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
           </svg>
         </button>
       </div>
@@ -816,7 +817,6 @@
     if (!fake) {
       fake = document.createElement("div");
       fake.className = "igt-fake-left-header";
-      fake.setAttribute("data-testid", "simple-collab-left-rail-header");
       headerContainer.appendChild(fake);
 
       fake.addEventListener("click", (e) => {
@@ -849,6 +849,162 @@
     }
 
     fake.innerHTML = getFakeLeftHeaderHtml();
+  }
+
+  /* ========================================================================
+     Authentic Teams 2.0 Filter Pills + Copilot + 快速檢視 + 聊天 Folder
+     (and Outlook 焦點 / 其他 Tabs in Outlook mode)
+     ======================================================================== */
+  function findIgInboxSubheader(mount) {
+    const pagelet = mount.querySelector('[data-pagelet="IGDInboxThreadListScrollableAreaPagelet"]');
+    if (!pagelet) return null;
+    const existing = pagelet.querySelector('[data-igt-inbox-subheader="true"]');
+    if (existing) return existing;
+
+    const h1 = pagelet.querySelector("h1");
+    if (h1 && h1.parentElement && h1.parentElement !== pagelet) {
+      return h1.parentElement;
+    }
+    return null;
+  }
+
+  function getInboxSubheaderHtml() {
+    if (isOutlook()) {
+      return `
+        <div class="igt-outlook-tabs">
+          <div class="igt-ol-tab-group">
+            <button type="button" class="igt-ol-tab active" data-ol-tab="focused">焦點</button>
+            <button type="button" class="igt-ol-tab" data-ol-tab="other">其他</button>
+          </div>
+          <button type="button" class="igt-ol-tab" data-ol-tab="requests" title="陌生訊息">篩選 ▾</button>
+        </div>
+      `;
+    }
+
+    return `
+      <div class="igt-filter-pills" role="toolbar" aria-label="篩選選項">
+        <button type="button" class="igt-filter-pill" data-pill="unread" aria-pressed="false">未讀取</button>
+        <button type="button" class="igt-filter-pill" data-pill="channels" aria-pressed="false">頻道</button>
+        <button type="button" class="igt-filter-pill" data-pill="chats" aria-pressed="true">聊天</button>
+      </div>
+
+      <button type="button" class="igt-tree-item" data-tree-action="copilot">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M7.5 6h5.5a3 3 0 0 1 2.9 3.7l-1.3 5.1a3 3 0 0 1-2.9 2.2H6.2a3 3 0 0 1-2.9-3.7l1.3-5.1A3 3 0 0 1 7.5 6z"/>
+          <path d="M15.8 9.2h2a3 3 0 0 1 2.9 3.7l-1.1 4.4a3 3 0 0 1-2.9 2.2h-4.8a3 3 0 0 1-2.7-1.7"/>
+        </svg>
+        <span>Copilot</span>
+      </button>
+
+      <button type="button" class="igt-tree-folder-btn" data-folder="quick" aria-expanded="true">
+        <svg class="igt-tree-chevron" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="4.5 2.5 8 6 4.5 9.5"/>
+        </svg>
+        <span>快速檢視</span>
+      </button>
+
+      <div class="igt-tree-children" data-folder-body="quick">
+        <button type="button" class="igt-tree-item indent" data-tree-action="mentions">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="10" cy="10" r="3"/>
+            <path d="M13 10v1.2a2 2 0 0 0 4 0V10a7 7 0 1 0-3.2 5.9"/>
+          </svg>
+          <span>提及</span>
+        </button>
+
+        <button type="button" class="igt-tree-item indent" data-tree-action="drafts">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="3" y1="4.5" x2="10.5" y2="4.5"/>
+            <line x1="3" y1="8" x2="8.5" y2="8"/>
+            <line x1="3" y1="11.5" x2="6.5" y2="11.5"/>
+            <path d="M14.2 3.8a1.5 1.5 0 0 1 2.1 2.1L8.8 13.4l-2.8.8.8-2.8z"/>
+          </svg>
+          <span>草稿</span>
+          <span class="igt-tree-new-badge">新增</span>
+        </button>
+      </div>
+
+      <hr class="igt-tree-hr" />
+
+      <button type="button" class="igt-tree-folder-btn" data-folder="chats" aria-expanded="true">
+        <svg class="igt-tree-chevron" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="4.5 2.5 8 6 4.5 9.5"/>
+        </svg>
+        <span>聊天</span>
+      </button>
+    `;
+  }
+
+  function mountOrUpdateInboxSubheader(container) {
+    if (!container) return;
+    const themeSig = settings.theme || "teams";
+    container.setAttribute("data-igt-inbox-subheader", "true");
+    if (container.getAttribute("data-igt-sub-theme") === themeSig && container.querySelector(":scope > .igt-left-tree-shell")) {
+      return;
+    }
+    container.setAttribute("data-igt-sub-theme", themeSig);
+
+    let shell = container.querySelector(":scope > .igt-left-tree-shell");
+    if (!shell) {
+      shell = document.createElement("div");
+      shell.className = "igt-left-tree-shell";
+      container.appendChild(shell);
+
+      shell.addEventListener("click", (e) => {
+        // Collapsible folder toggle (快速檢視)
+        const folderBtn = e.target.closest("button[data-folder]");
+        if (folderBtn) {
+          const name = folderBtn.getAttribute("data-folder");
+          const body = shell.querySelector(`[data-folder-body="${name}"]`);
+          if (body) {
+            const expanded = folderBtn.getAttribute("aria-expanded") !== "false";
+            folderBtn.setAttribute("aria-expanded", expanded ? "false" : "true");
+            body.classList.toggle("collapsed", expanded);
+          }
+          return;
+        }
+
+        // Filter pills (未讀取 / 頻道 / 聊天)
+        const pill = e.target.closest("button[data-pill]");
+        if (pill) {
+          const mode = pill.getAttribute("data-pill");
+          const wasPressed = pill.getAttribute("aria-pressed") === "true";
+          shell.querySelectorAll("button[data-pill]").forEach((b) => b.setAttribute("aria-pressed", "false"));
+          if (!wasPressed) {
+            pill.setAttribute("aria-pressed", "true");
+            if (mode === "unread") {
+              document.documentElement.setAttribute("data-igt-filter", "unread");
+            } else {
+              document.documentElement.removeAttribute("data-igt-filter");
+            }
+          } else {
+            document.documentElement.removeAttribute("data-igt-filter");
+          }
+          return;
+        }
+
+        // Outlook tabs & Requests link shortcut
+        const olTab = e.target.closest("button[data-ol-tab]");
+        if (olTab) {
+          const tab = olTab.getAttribute("data-ol-tab");
+          if (tab === "requests") {
+            container.querySelector('a[href="/direct/requests/"]')?.click();
+          } else {
+            shell.querySelectorAll("button[data-ol-tab]").forEach((b) => b.classList.remove("active"));
+            olTab.classList.add("active");
+          }
+          return;
+        }
+
+        // "提及" opens IG requests if user ever wants it; otherwise visual only
+        const treeBtn = e.target.closest("button[data-tree-action]");
+        if (treeBtn && treeBtn.getAttribute("data-tree-action") === "mentions") {
+          container.querySelector('a[href="/direct/requests/"]')?.click();
+        }
+      });
+    }
+
+    shell.innerHTML = getInboxSubheaderHtml();
   }
 
   /* ========================================================================
@@ -902,10 +1058,15 @@
         </div>
         <div role="toolbar" aria-label="郵件動作" class="igt-ch-toolbar">
           <button type="button" class="igt-fui-btn" data-ch-action="audio" title="回覆">
-            <svg fill="currentColor" viewBox="0 0 20 20"><path d="M8.35 4.15a.5.5 0 0 1 0 .7L4.71 8.5H12.5A4.5 4.5 0 0 1 17 13v2.5a.5.5 0 0 1-1 0V13a3.5 3.5 0 0 0-3.5-3.5H4.71l3.64 3.65a.5.5 0 0 1-.7.7l-4.5-4.5a.5.5 0 0 1 0-.7l4.5-4.5a.5.5 0 0 1 .7 0"/></svg>
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="8 5 4 9 8 13"/>
+              <path d="M4 9h8.5a4 4 0 0 1 4 4v2"/>
+            </svg>
           </button>
           <button type="button" class="igt-fui-btn" data-ch-action="info" title="郵件詳細資料">
-            <svg fill="currentColor" viewBox="0 0 20 20"><path d="M6.25 10a1.25 1.25 0 1 1-2.5 0 1.25 1.25 0 0 1 2.5 0m5 0a1.25 1.25 0 1 1-2.5 0 1.25 1.25 0 0 1 2.5 0M15 11.25a1.25 1.25 0 1 0 0-2.5 1.25 1.25 0 0 0 0 2.5"/></svg>
+            <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <circle cx="5" cy="10" r="1.25"/><circle cx="10" cy="10" r="1.25"/><circle cx="15" cy="10" r="1.25"/>
+            </svg>
           </button>
         </div>
       `;
@@ -916,8 +1077,9 @@
         <div class="igt-ch-avatar-wrap">
           <div class="igt-ch-avatar-img" style="background-image: ${avatarCssUrl};"></div>
           <div class="igt-ch-presence" title="有空">
-            <svg fill="currentColor" width="10" height="10" viewBox="0 0 10 10" xmlns="http://www.w3.org/2000/svg">
-              <path d="M5 10A5 5 0 1 0 5 0a5 5 0 0 0 0 10m2.1-5.9L4.85 6.35a.5.5 0 0 1-.7 0l-1-1a.5.5 0 0 1 .7-.7l.65.64 1.9-1.9a.5.5 0 0 1 .7.71"/>
+            <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">
+              <circle cx="5" cy="5" r="5" fill="currentColor"/>
+              <polyline points="3 5.1 4.4 6.5 7.2 3.6" fill="none" stroke="#1f1f1f" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
           </div>
         </div>
@@ -929,8 +1091,9 @@
           <button type="button" role="tab" class="igt-ch-tab" aria-selected="false">重點回顧</button>
           <button type="button" role="tab" class="igt-ch-tab" aria-selected="false">+其他 4</button>
           <button type="button" role="tab" class="igt-ch-tab igt-ch-tab-add" aria-label="新增索引標籤" title="新增索引標籤">
-            <svg fill="currentColor" width="16" height="16" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
-              <path d="M2 4.5A2.5 2.5 0 0 1 4.5 2h7A2.5 2.5 0 0 1 14 4.5v7a2.5 2.5 0 0 1-2.5 2.5h-7A2.5 2.5 0 0 1 2 11.5zM4.5 3C3.67 3 3 3.67 3 4.5v7c0 .83.67 1.5 1.5 1.5h7c.83 0 1.5-.67 1.5-1.5v-7c0-.83-.67-1.5-1.5-1.5zM8 4.5c.28 0 .5.22.5.5v2.5H11a.5.5 0 0 1 0 1H8.5V11a.5.5 0 0 1-1 0V8.5H5a.5.5 0 0 1 0-1h2.5V5c0-.28.22-.5.5-.5"/>
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true">
+              <rect x="2.5" y="2.5" width="11" height="11" rx="2.2"/>
+              <line x1="8" y1="5" x2="8" y2="11"/><line x1="5" y1="8" x2="11" y2="8"/>
             </svg>
           </button>
         </div>
@@ -939,34 +1102,36 @@
       <div role="toolbar" aria-label="聊天動作" class="igt-ch-toolbar">
         <div class="igt-ch-call-split">
           <button type="button" class="igt-fui-btn" data-ch-action="audio" aria-label="語音通話" title="語音通話">
-            <svg fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
-              <path d="m6.99 2.07-.72.21a3.5 3.5 0 0 0-2.45 2.86q-.44 3.1 1.96 7.25t5.3 5.33a3.5 3.5 0 0 0 3.7-.7l.55-.52a2 2 0 0 0 .25-2.62L14.22 12a1.5 1.5 0 0 0-1.65-.56l-2.05.63-.06.01c-.22.04-.74-.45-1.4-1.58-.67-1.18-.82-1.87-.63-2.04l1.05-.98a2.5 2.5 0 0 0 .57-2.85l-.66-1.47a2 2 0 0 0-2.4-1.1m1.49 1.5.66 1.47a1.5 1.5 0 0 1-.35 1.71l-1.04.98c-.67.63-.45 1.71.45 3.27.85 1.47 1.62 2.19 2.45 2.06l.12-.02 2.09-.64a.5.5 0 0 1 .55.19l1.36 1.88a1 1 0 0 1-.13 1.3l-.54.52a2.5 2.5 0 0 1-2.65.5q-2.55-1.01-4.8-4.9T4.81 5.28a2.5 2.5 0 0 1 1.75-2.04l.72-.22a1 1 0 0 1 1.2.55"/>
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5.5 3.5h2.2l1.1 2.8-1.4 1.3a9.5 9.5 0 0 0 5 5l1.3-1.4 2.8 1.1v2.2a1.5 1.5 0 0 1-1.6 1.5A12.5 12.5 0 0 1 4 5.1 1.5 1.5 0 0 1 5.5 3.5z"/>
             </svg>
           </button>
           <button type="button" class="igt-fui-btn" data-ch-action="video" aria-label="其他通話選項" title="視訊 / 其他通話選項">
-            <svg fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
-              <path d="M15.85 7.65c.2.2.2.5 0 .7l-5.46 5.49a.55.55 0 0 1-.78 0L4.15 8.35a.5.5 0 1 1 .7-.7L10 12.8l5.15-5.16c.2-.2.5-.2.7 0"/>
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="5 8 10 13 15 8"/>
             </svg>
           </button>
         </div>
 
         <button type="button" class="igt-fui-btn" data-ch-action="info" aria-label="新增人員與代理程式" title="參與者 / 對話資料">
-          <svg fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
-            <path d="M4.5 5.75a2.25 2.25 0 1 1 4.5 0 2.25 2.25 0 0 1-4.5 0M6.75 2.5a3.25 3.25 0 1 0 0 6.5 3.25 3.25 0 0 0 0-6.5M1.5 12c0-1.1.9-2 2-2H10a2 2 0 0 1 1 .26q-.42.35-.77.77L10 11H3.5a1 1 0 0 0-1 1v.16l.06.33c.07.27.2.64.45 1C3.49 14.2 4.5 15 6.75 15c.95 0 1.69-.15 2.25-.37q.02.53.12 1.02-.95.34-2.37.35c-2.51 0-3.87-.92-4.57-1.93a4 4 0 0 1-.68-1.99V12M13 6.5a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0M14.5 4a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5M19 14.5a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0m-4-2a.5.5 0 0 0-1 0V14h-1.5a.5.5 0 0 0 0 1H14v1.5a.5.5 0 0 0 1 0V15h1.5a.5.5 0 0 0 0-1H15z"/>
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="7.5" cy="6.2" r="2.6"/>
+            <path d="M2.5 15.5c.4-2.6 2.4-4.2 5-4.2s4.6 1.6 5 4.2"/>
+            <line x1="15.5" y1="8.5" x2="15.5" y2="13.5"/><line x1="13" y1="11" x2="18" y2="11"/>
           </svg>
         </button>
 
         <div class="igt-ch-divider" role="separator"></div>
 
         <button type="button" class="igt-fui-btn" data-ch-action="search" aria-label="在聊天中尋找" title="在聊天中尋找">
-          <svg fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
-            <path d="M13.73 14.44a6.5 6.5 0 1 1 .7-.7l3.42 3.4a.5.5 0 0 1-.63.77l-.07-.06zm-.71-.71A5.5 5.5 0 0 0 15 9.5a5.5 5.5 0 1 0-1.98 4.23"/>
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+            <circle cx="9" cy="9" r="5.2"/><line x1="12.9" y1="12.9" x2="17" y2="17"/>
           </svg>
         </button>
 
         <button type="button" class="igt-fui-btn" data-ch-action="info" aria-label="其他聊天選項" title="其他聊天選項">
-          <svg fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
-            <path d="M6.25 10a1.25 1.25 0 1 1-2.5 0 1.25 1.25 0 0 1 2.5 0m5 0a1.25 1.25 0 1 1-2.5 0 1.25 1.25 0 0 1 2.5 0M15 11.25a1.25 1.25 0 1 0 0-2.5 1.25 1.25 0 0 0 0 2.5"/>
+          <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <circle cx="5" cy="10" r="1.25"/><circle cx="10" cy="10" r="1.25"/><circle cx="15" cy="10" r="1.25"/>
           </svg>
         </button>
       </div>
@@ -1020,7 +1185,7 @@
   }
 
   function getFirstCandidateNameSpan(row) {
-    // Priority 1: Exact IG Direct thread list contact span (<span title="We Chen">We Chen</span>)
+    // Priority 1: Exact IG Direct thread list contact span (<span title="Display Name">Display Name</span>)
     const titledSpan = row.querySelector("span[title]");
     if (titledSpan && titledSpan.childElementCount === 0) {
       const real = (titledSpan.getAttribute("data-igt-orig-title") || titledSpan.getAttribute("title") || titledSpan.textContent || "").trim();
@@ -1105,6 +1270,7 @@
     let emptyStateTarget = null;
     let clearEmptyStates = false;
     let leftHeaderTarget = null;
+    let inboxSubheaderTarget = null;
     let chatHeaderTarget = null;
 
     // Prevent browser focus-scroll from shifting fixed mount off-alignment
@@ -1268,9 +1434,10 @@
       scannedRows.add(row);
     }
 
-    // 1F. Replace IG's top-left username header AND right chat header with authentic Teams / Outlook Fluent UI headers
+    // 1F. Replace IG's top-left username header, inbox subheader (filter pills + tree) AND right chat header
     if (performance.now() - startTime < FRAME_BUDGET_MS) {
       leftHeaderTarget = findIgInboxLeftHeader(mount);
+      inboxSubheaderTarget = findIgInboxSubheader(mount);
       chatHeaderTarget = findIgChatHeader(mount);
     }
 
@@ -1367,6 +1534,10 @@
         mountOrUpdateFakeLeftHeader(leftHeaderTarget);
       }
 
+      if (inboxSubheaderTarget) {
+        mountOrUpdateInboxSubheader(inboxSubheaderTarget);
+      }
+
       if (chatHeaderTarget) {
         mountOrUpdateFakeChatHeader(chatHeaderTarget);
       }
@@ -1455,6 +1626,11 @@
     try {
       document.querySelectorAll('[data-igt-left-header="true"]').forEach((hdr) => {
         mountOrUpdateFakeLeftHeader(hdr);
+      });
+
+      document.querySelectorAll('[data-igt-inbox-subheader="true"]').forEach((sub) => {
+        sub.removeAttribute("data-igt-sub-theme");
+        mountOrUpdateInboxSubheader(sub);
       });
 
       document.querySelectorAll('[data-igt-chat-header="true"]').forEach((hdr) => {
